@@ -1,6 +1,6 @@
 [package]
 name = "signal-energy-nexus"
-version = "0.8.0"
+version = "0.8.1"
 edition = "2021"
 rust-version = "1.89"
 build = "build.rs"
@@ -10,11 +10,12 @@ default = []
 datom = ["dep:datom-codec", "dep:protos", "signal-flow/datom"]
 
 [dependencies]
-datom-codec = { git = "https://github.com/LiGoldragon/datom-codec", rev = "09a0526", optional = true }
-protos = { git = "https://github.com/LiGoldragon/protos", rev = "c93b598", optional = true }
+datom-codec = { git = "https://github.com/LiGoldragon/datom-codec", rev = "8c83c8ec4072a5d5ade1faca752d5b1c3a277f2f", optional = true }
+protos = { git = "https://github.com/LiGoldragon/protos", rev = "88d3cdb6a59ac7399c81a672e2c469a85e4743cb", optional = true }
 rkyv = { version = "0.8", default-features = false, features = ["std", "bytecheck", "little_endian", "pointer_width_32", "unaligned"] }
-signal = { git = "https://github.com/LiGoldragon/signal", rev = "6d4eb74", default-features = false }
-signal-flow = { git = "https://github.com/LiGoldragon/signal-flow", rev = "4871bb81c1119fe72dc76168a97e1e576411b831", default-features = false }
+signal = { git = "https://github.com/LiGoldragon/signal", rev = "da0352941e31ec1f6551332ec2fc4504790ae627", default-features = false }
+# Flow 0.97.1 to 0.97.3, at main: the in-tree contract the Flow Nexus speaks (0.90.0)
+signal-flow = { git = "https://github.com/LiGoldragon/flow", rev = "19f23325c3f6a9a9d85af228b47d2563b073f38f", default-features = false }
 
 [build-dependencies]
 ethos-zero = { git = "https://github.com/LiGoldragon/ethos-zero", rev = "970459d" }
