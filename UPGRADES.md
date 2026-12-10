@@ -1,5 +1,9 @@
 # Upgrades
 
+## 0.9.0 — Changed is pushed on every new reading
+
+`Changed.{ Provider Level Reading }` is pushed to a subscriber on every new reading, with its level whether it moved or not, where it was pushed only when the level moved: Subscribe gives readings and levels as they change (vision energy-nexus, "Signal"). Only its comment changes, so the shape and every wire fixture are as before; the digest moves with the comment, `7365813284414732128` to `6683134187840569635`, so a 0.8 peer is refused at its greeting.
+
 ## 0.8.1 — Flow's in-tree signal-flow, as the Flow Nexus at main speaks it
 
 The reminder `Address` is the one the Flow Nexus speaks: signal-flow 0.90.0, the contract inside the `flow` repository at `19f2332` (Flow 0.97.1 to 0.97.3), where it was the standalone signal-flow 61 (`4871bb8`). With it come Flow's Signal, Datom Codec and Protos: signal 11.2.1 (`da03529`), datom-codec 0.35.0 (`8c83c8e`) and protos `88d3cdb`, written by the same rev strings as Flow writes them, so one of each stands in a graph that holds both contracts. `Address.{ Aspect Topic Model }` is laid out as before: every wire fixture, its bytes, its datom text and the digest, is unchanged.

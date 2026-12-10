@@ -6,7 +6,7 @@ Signal
 [ Read.{ Reading Vector<Pace> TurnEndSubscription }      ; the reading, the pace of each window in useful hours, a SpendBy target counted in hours before the window resets, and whether Flow's turn ends reach the Nexus, so a stale reading says so; the n-th output answers the n-th input
   Subscribed
   Redeemed.Reset
-  Changed.{ Provider Level Reading }                      ; one pushed level change, answering no input
+  Changed.{ Provider Level Reading }                      ; pushed on every new reading, its level moved or not, answering no input
   Refused ]                                               ; any input's refusal
 [ Refused.[ ProviderDown.Provider                         ; typed ordinary refusals
             NoReset
