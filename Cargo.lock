@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "signal-energy-nexus"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "datom-codec 0.35.0",
  "ethos-zero 28.0.0",

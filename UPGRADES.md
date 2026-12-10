@@ -1,8 +1,8 @@
 # Upgrades
 
-## 0.9.0 — Changed is pushed on every new reading
+## 0.9.1 — 0.9.0 is held off main
 
-`Changed.{ Provider Level Reading }` is pushed to a subscriber on every new reading, with its level whether it moved or not, where it was pushed only when the level moved: Subscribe gives readings and levels as they change (vision energy-nexus, "Signal"). Only its comment changes, so the shape and every wire fixture are as before; the digest moves with the comment, `7365813284414732128` to `6683134187840569635`, so a 0.8 peer is refused at its greeting.
+0.9.0 (`Changed` pushed on every new reading, guuc 234) waits on his review on the branch `guuc-held-08ec3a`, and main takes it back: the contract is 0.8.1's, byte for byte, under a new number. `Changed` is pushed on a level change, and the digest is `7365813284414732128` again. If 234 goes ahead, the branch is folded back.
 
 ## 0.8.1 — Flow's in-tree signal-flow, as the Flow Nexus at main speaks it
 

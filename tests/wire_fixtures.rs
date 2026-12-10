@@ -40,9 +40,6 @@
 //! lines of their own, and `contract.txt` holds the identity the changed
 //! `Read` line gives.
 //!
-//! 0.9.0 pushes `Changed` on every new reading, its level moved or not:
-//! only that comment changes, and `contract.txt` holds the identity it gives.
-//!
 //! The values are built from the types ethos-zero generates. The fixture
 //! lines keep the 0.4.0 names: `Query` and `Response` are the generated
 //! `Input` and `Output`, and a field that held a
