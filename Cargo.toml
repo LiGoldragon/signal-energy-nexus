@@ -1,6 +1,6 @@
 [package]
 name = "signal-energy-nexus"
-version = "0.9.1"
+version = "0.11.0"
 edition = "2021"
 rust-version = "1.89"
 build = "build.rs"
@@ -10,12 +10,16 @@ default = []
 datom = ["dep:datom-codec", "dep:protos", "signal-flow/datom"]
 
 [dependencies]
-datom-codec = { git = "https://github.com/LiGoldragon/datom-codec", rev = "8c83c8ec4072a5d5ade1faca752d5b1c3a277f2f", optional = true }
-protos = { git = "https://github.com/LiGoldragon/protos", rev = "88d3cdb6a59ac7399c81a672e2c469a85e4743cb", optional = true }
+datom-codec = { git = "https://github.com/LiGoldragon/datom-codec", rev = "740e59ca7f30ab6faa675537d896fb9a38f46d1c", optional = true }
+protos = { git = "https://github.com/LiGoldragon/protos", rev = "e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3", optional = true }
 rkyv = { version = "0.8", default-features = false, features = ["std", "bytecheck", "little_endian", "pointer_width_32", "unaligned"] }
-signal = { git = "https://github.com/LiGoldragon/signal", rev = "da0352941e31ec1f6551332ec2fc4504790ae627", default-features = false }
-# Flow 0.97.1 to 0.97.3, at main: the in-tree contract the Flow Nexus speaks (0.90.0)
-signal-flow = { git = "https://github.com/LiGoldragon/flow", rev = "19f23325c3f6a9a9d85af228b47d2563b073f38f", default-features = false }
+signal = { git = "https://github.com/LiGoldragon/signal", rev = "5864ab82392be20e01708a01c92c2e3638c49461", default-features = false }
+# Flow's train: the in-tree contract the Flow Nexus speaks (signal-flow 0.93.0)
+signal-flow = { git = "https://github.com/LiGoldragon/flow", rev = "58d9a7aef57b064bfa62de4a36730e0ea57de3dd", default-features = false }
+
+[dev-dependencies]
+# The faculty's Role and Domain, which signal-flow does not re-export; the one flow-ethos signal-flow is built with.
+flow-ethos = { git = "https://github.com/LiGoldragon/flow", rev = "58d9a7aef57b064bfa62de4a36730e0ea57de3dd", default-features = false }
 
 [build-dependencies]
-ethos-zero = { git = "https://github.com/LiGoldragon/ethos-zero", rev = "970459d" }
+ethos-zero = { git = "https://github.com/LiGoldragon/ethos-zero", rev = "e6081fccf52a60b8facd8f66b79f733f5e093689" }

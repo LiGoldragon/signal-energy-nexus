@@ -8,7 +8,7 @@ pub use decimal::{Decimating, FiniteDecimal, NotFinite};
 pub use generated::library::*;
 pub use generated::signal::*;
 
-pub use signal_flow::Address;
+pub use signal_flow::Faculty;
 
 /// The authored ordinary Signal; its text is the contract's identity on the
 /// wire.
@@ -81,16 +81,15 @@ mod tests {
         Reminder {
             provider: Provider::Codex,
             level: Level::Low,
-            recipient: Recipient(Address {
-                aspect: signal_flow::Aspect::Mind,
-                topic: signal_flow::Topic("energyNexus".into()),
-                model: signal_flow::Model::Sol,
+            recipient: Recipient(Faculty {
+                role: flow_ethos::Role::Code,
+                domain: flow_ethos::OpenEnum::named("energyNexus", ()).unwrap(),
             }),
         }
     }
 
     #[test]
-    fn a_reminder_to_a_model_addressed_flow_round_trips_in_binary() {
+    fn a_reminder_to_a_faculty_round_trips_in_binary() {
         let value = reminder();
         let bytes = value.signalize().unwrap();
         let restored = Signal::<Reminder>::from(bytes.bytes().to_vec())
@@ -101,14 +100,14 @@ mod tests {
 
     #[cfg(feature = "datom")]
     #[test]
-    fn a_reminder_names_the_model_in_datom_text() {
+    fn a_reminder_names_the_faculty_in_datom_text() {
         use datom_codec::{Actualizing, Budget, Datomizable, Potential};
         use protos::{Compactable, Protosizable, ReaderBudget};
         let value = reminder();
         let text = value.datomize(Vec::new()).protosize().compact();
         assert!(
-            text.contains("Sol"),
-            "the recipient carries its model: {text}"
+            text.contains("{ Code energyNexus }"),
+            "the recipient is the faculty by its name: {text}"
         );
         let mut budget = Budget {
             remaining: 256,
@@ -135,7 +134,9 @@ mod tests {
     #[test]
     fn an_archived_float_that_is_not_finite_is_refused() {
         let value = FiniteDecimal::try_from(1.5).unwrap();
-        let mut bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&value).unwrap().to_vec();
+        let mut bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&value)
+            .unwrap()
+            .to_vec();
         assert_eq!(bytes.len(), 8, "one little-endian f64");
         bytes.copy_from_slice(&f64::NAN.to_le_bytes());
         let mut aligned = rkyv::util::AlignedVec::<16>::new();

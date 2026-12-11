@@ -1,5 +1,13 @@
 # Upgrades
 
+## 0.11.0 — a recipient is Flow's Faculty; Flow's train
+
+`Recipient` is a `Faculty`, `Recipient.Faculty` in `ethos/library.ethos`, imported as `:signal_flow:[ Faculty ]`, where it was the three-field `Address.{ Aspect Topic Model }`. Flow 0.98 names a flow by its faculty, `{ Role Domain }`, alone, and signal-flow 0.92 removed `Address` and `Aspect`; this contract keeps no address of its own. `signal_energy_nexus::Address` is gone and `signal_energy_nexus::Faculty` is the re-export.
+
+The wire changes. A recipient's binary form is a `Faculty` (a `Role` and a `Domain`, each an open enum) and its datom text is `{ Code energyNexus }`, where it was `{ Mind energyNexus Sol }`: every `Recipient` and `Reminder` line of `tests/fixtures/` is new, and the `Address` lines are `Faculty` lines. A word a Nexus minted is written with a lowercase initial; a fixed word (`Code`, `System`) keeps its spelling. The contract digest moves, `7365813284414732128` to `7740604464809262792`, so a 0.9.1 peer is refused at its greeting: the edits to `ethos/signal.ethos` (`:crate:` and `⟦ Pace ⟧`) change the text the digest covers. Signal 13 writes a refused greeting's receipt as `ContractMismatch.<digest>`, its native refusal.
+
+The pins are Flow's train: signal 13.0.0 (`5864ab82392be20e01708a01c92c2e3638c49461`), datom-codec 0.40.0 (`740e59ca7f30ab6faa675537d896fb9a38f46d1c`), protos 0.37.0 (`e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3`), ethos-zero 36.0.0 (`e6081fccf52a60b8facd8f66b79f733f5e093689`) and signal-flow 0.93.0, the contract inside the `flow` repository at `58d9a7aef57b064bfa62de4a36730e0ea57de3dd` (Flow 0.99.0). The Ethos takes the leading colon on crate imports and `⟦ T ⟧` for a vector, and the generated Rust derives `Compositional`; the generated files are ethos-zero 36's, and the fixtures are printed by `tests/wire_fixtures.rs` with `WIRE_FIXTURES_WRITE`. `flow-ethos` is a dev-dependency, for the `Role` and `Domain` a test builds a faculty from.
+
 ## 0.9.1 — 0.9.0 is held off main
 
 0.9.0 (`Changed` pushed on every new reading, guuc 234) waits on his review on the branch `guuc-held-08ec3a`, and main takes it back: the contract is 0.8.1's, byte for byte, under a new number. `Changed` is pushed on a level change, and the digest is `7365813284414732128` again. If 234 goes ahead, the branch is folded back.

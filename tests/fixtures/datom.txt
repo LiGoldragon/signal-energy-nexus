@@ -18,18 +18,16 @@ Level.Fair Fair
 Level.Low Low
 Level.Out Out
 Threshold { Fair 40 }
-Address.Psyche { Psyche energyNexus Sol }
-Address.Mind { Mind energyNexus Sol }
-Address.Field { Field energyNexus Sol }
-Recipient.Fable { Mind energyNexus Fable }
-Recipient.Opus { Mind energyNexus Opus }
-Recipient.Sonnet { Mind energyNexus Sonnet }
-Recipient.Haiku { Mind energyNexus Haiku }
-Recipient.Astra { Mind energyNexus Astra }
-Recipient.Sol { Mind energyNexus Sol }
-Recipient.Luna { Mind energyNexus Luna }
-Recipient.Terra { Mind energyNexus Terra }
-Reminder { Codex Low { Mind energyNexus Sol } }
+Faculty.Direction { Direction System }
+Faculty.Design { Design System }
+Faculty.Code { Code System }
+Faculty.Audit { Audit System }
+Faculty.Operation { Operation System }
+Faculty.Minted { Code energyNexus }
+Recipient.System { Code System }
+Recipient.energyNexus { Code energyNexus }
+Recipient.weaving { Code weaving }
+Reminder { Codex Low { Code energyNexus } }
 Target.Even Even
 Target.SpendBy SpendBy.{ 48 80 }
 Standing.Over Over

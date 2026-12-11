@@ -40,6 +40,12 @@
 //! lines of their own, and `contract.txt` holds the identity the changed
 //! `Read` line gives.
 //!
+//! 0.11.0 makes a recipient Flow's `Faculty`, `{ Role Domain }`, in place of
+//! the three-field address: the `Address` lines are `Faculty` lines, the
+//! `Recipient` and `Reminder` lines hold a faculty, and `contract.txt` holds
+//! the identity the edited Ethos gives (the import colons and `⟦ T ⟧`). Those
+//! lines are printed by the test itself with `WIRE_FIXTURES_WRITE`.
+//!
 //! The values are built from the types ethos-zero generates. The fixture
 //! lines keep the 0.4.0 names: `Query` and `Response` are the generated
 //! `Input` and `Output`, and a field that held a
@@ -51,10 +57,6 @@
 use signal::{ByteViewable, Contracted, Restorable, Signal, Signalizable};
 use signal_energy_nexus::*;
 use std::collections::BTreeMap;
-
-fn topic(text: &str) -> signal_flow::Topic {
-    signal_flow::Topic(text.to_string())
-}
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
@@ -120,7 +122,10 @@ macro_rules! case {
         $wire.binary.push((name.clone(), hex(bytes.bytes())));
         if let Some(held) = $wire.held_binary.get(&name) {
             let restored = Signal::<$type>::from(unhex(held)).restore().unwrap();
-            assert_eq!(restored, value, "the 0.4.0 bytes of {name} restore to the value");
+            assert_eq!(
+                restored, value,
+                "the 0.4.0 bytes of {name} restore to the value"
+            );
         }
         #[cfg(feature = "datom")]
         {
@@ -128,7 +133,10 @@ macro_rules! case {
             $wire.datom.push((name.clone(), text));
             if let Some(held) = $wire.held_datom.get(&name) {
                 let restored: $type = datom_value(held);
-                assert_eq!(restored, value, "the 0.4.0 text of {name} reads as the value");
+                assert_eq!(
+                    restored, value,
+                    "the 0.4.0 text of {name} reads as the value"
+                );
             }
         }
     }};
@@ -169,18 +177,22 @@ fn reading(provider: Provider) -> Reading {
     Reading {
         provider,
         allowed: Allowed(true),
-        window_vector: vec![window(Name::Session), window(Name::Week), window(Name::FableWeek)],
+        window_vector: vec![
+            window(Name::Session),
+            window(Name::Week),
+            window(Name::FableWeek),
+        ],
         reset_vector: vec![reset(ResetStatus::Available), reset(ResetStatus::Redeemed)],
         at: At(instant(1_788_999_000)),
     }
 }
 
-fn address(aspect: signal_flow::Aspect, model: signal_flow::Model) -> Address {
-    Address {
-        aspect,
-        topic: topic("energyNexus"),
-        model,
-    }
+fn faculty(role: flow_ethos::Role, domain: flow_ethos::Domain) -> Faculty {
+    Faculty { role, domain }
+}
+
+fn minted(word: &str) -> flow_ethos::Domain {
+    flow_ethos::OpenEnum::named(word, ()).unwrap()
 }
 
 fn pace(standing: Standing, target: Target) -> Pace {
@@ -212,7 +224,7 @@ fn caller() -> Caller {
 }
 
 fn produce(wire: &mut Wire) {
-    use signal_flow::{Aspect, Model};
+    use flow_ethos::{Domain, Role};
     for provider in [Provider::Claude, Provider::Codex] {
         case!(wire, format!("Provider.{provider:?}"), Provider, provider);
     }
@@ -224,7 +236,11 @@ fn produce(wire: &mut Wire) {
     }
     case!(wire, "Window", Window, window(Name::Week));
     case!(wire, "ResetId", ResetId, ResetId("reset-a1".to_string()));
-    for status in [ResetStatus::Available, ResetStatus::Redeeming, ResetStatus::Redeemed] {
+    for status in [
+        ResetStatus::Available,
+        ResetStatus::Redeeming,
+        ResetStatus::Redeemed,
+    ] {
         case!(wire, format!("ResetStatus.{status:?}"), ResetStatus, status);
     }
     case!(wire, "Reset", Reset, reset(ResetStatus::Redeeming));
@@ -241,29 +257,32 @@ fn produce(wire: &mut Wire) {
             left: Left(Percent(40))
         }
     );
-    for aspect in [Aspect::Psyche, Aspect::Mind, Aspect::Field] {
-        case!(
-            wire,
-            format!("Address.{aspect:?}"),
-            Address,
-            address(aspect, Model::Sol)
-        );
-    }
-    for model in [
-        Model::Fable,
-        Model::Opus,
-        Model::Sonnet,
-        Model::Haiku,
-        Model::Astra,
-        Model::Sol,
-        Model::Luna,
-        Model::Terra,
+    for role in [
+        Role::Direction,
+        Role::Design,
+        Role::Code,
+        Role::Audit,
+        Role::Operation,
     ] {
         case!(
             wire,
-            format!("Recipient.{model:?}"),
+            format!("Faculty.{role:?}"),
+            Faculty,
+            faculty(role, Domain::System)
+        );
+    }
+    case!(
+        wire,
+        "Faculty.Minted",
+        Faculty,
+        faculty(Role::Code, minted("energyNexus"))
+    );
+    for domain in [Domain::System, minted("energyNexus"), minted("weaving")] {
+        case!(
+            wire,
+            format!("Recipient.{}", flow_ethos::OpenEnum::variant_name(&domain)),
             Recipient,
-            Recipient(address(Aspect::Mind, model))
+            Recipient(faculty(Role::Code, domain))
         );
     }
     case!(
@@ -273,12 +292,17 @@ fn produce(wire: &mut Wire) {
         Reminder {
             provider: Provider::Codex,
             level: Level::Low,
-            recipient: Recipient(address(Aspect::Mind, Model::Sol)),
+            recipient: Recipient(faculty(Role::Code, minted("energyNexus"))),
         }
     );
     case!(wire, "Target.Even", Target, Target::Even);
     case!(wire, "Target.SpendBy", Target, spend_by());
-    for standing in [Standing::Over, Standing::Under, Standing::On, Standing::Spent] {
+    for standing in [
+        Standing::Over,
+        Standing::Under,
+        Standing::On,
+        Standing::Spent,
+    ] {
         case!(wire, format!("Standing.{standing:?}"), Standing, standing);
     }
     case!(wire, "Pace", Pace, pace(Standing::Over, Target::Even));
@@ -318,8 +342,18 @@ fn produce(wire: &mut Wire) {
             usefulness: Usefulness(Percent(0)),
         }
     );
-    case!(wire, "TimeZone", TimeZone, TimeZone("America/Mexico_City".to_string()));
-    case!(wire, "FiniteDecimal", FiniteDecimal, FiniteDecimal::try_from(0.78).unwrap());
+    case!(
+        wire,
+        "TimeZone",
+        TimeZone,
+        TimeZone("America/Mexico_City".to_string())
+    );
+    case!(
+        wire,
+        "FiniteDecimal",
+        FiniteDecimal,
+        FiniteDecimal::try_from(0.78).unwrap()
+    );
     case!(wire, "Caller", Caller, caller());
     case!(wire, "Query.Read", Input, Input::Read(Provider::Claude));
     case!(wire, "Query.Subscribe", Input, Input::Subscribe);
@@ -347,7 +381,12 @@ fn produce(wire: &mut Wire) {
         }
     );
     case!(wire, "ContractMismatch", ContractMismatch, mismatch());
-    case!(wire, "TurnEndSubscription.Held", TurnEndSubscription, TurnEndSubscription::Held);
+    case!(
+        wire,
+        "TurnEndSubscription.Held",
+        TurnEndSubscription,
+        TurnEndSubscription::Held
+    );
     case!(
         wire,
         "TurnEndSubscription.Mismatched",
@@ -364,7 +403,12 @@ fn produce(wire: &mut Wire) {
             reading: reading(Provider::Codex),
         }
     );
-    case!(wire, "Refused.ProviderDown", Refused, Refused::ProviderDown(Provider::Claude));
+    case!(
+        wire,
+        "Refused.ProviderDown",
+        Refused,
+        Refused::ProviderDown(Provider::Claude)
+    );
     case!(wire, "Refused.NoReset", Refused, Refused::NoReset);
     case!(
         wire,
@@ -393,14 +437,25 @@ fn produce(wire: &mut Wire) {
             reading: reading(Provider::Claude),
         })
     );
-    case!(wire, "Response.Redeemed", Output, Output::Redeemed(reset(ResetStatus::Redeemed)));
-    case!(wire, "Response.Refused", Output, Output::Refused(Refused::NoReset));
+    case!(
+        wire,
+        "Response.Redeemed",
+        Output,
+        Output::Redeemed(reset(ResetStatus::Redeemed))
+    );
+    case!(
+        wire,
+        "Response.Refused",
+        Output,
+        Output::Refused(Refused::NoReset)
+    );
 }
 
 fn contract() -> Vec<(String, String)> {
     let greeting = Call::greeting();
     let own = Call::contract_digest();
     let other = signal::ContractDigest(own.0 ^ 1);
+    #[cfg_attr(not(feature = "datom"), allow(unused_mut))]
     let mut lines = vec![
         ("ETHOS_BYTES".to_string(), ETHOS.len().to_string()),
         ("ContractDigest".to_string(), own.0.to_string()),
@@ -414,10 +469,12 @@ fn contract() -> Vec<(String, String)> {
         ),
         (
             "Receipt.GreetingRefused.binary".to_string(),
-            hex(Call::receipt(&signal::Handshake { contract_digest: other })
-                .signalize()
-                .unwrap()
-                .bytes()),
+            hex(Call::receipt(&signal::Handshake {
+                contract_digest: other,
+            })
+            .signalize()
+            .unwrap()
+            .bytes()),
         ),
     ];
     #[cfg(feature = "datom")]
@@ -429,7 +486,9 @@ fn contract() -> Vec<(String, String)> {
         ));
         lines.push((
             "Receipt.GreetingRefused.datom".to_string(),
-            datom_text(&Call::receipt(&signal::Handshake { contract_digest: other })),
+            datom_text(&Call::receipt(&signal::Handshake {
+                contract_digest: other,
+            })),
         ));
     }
     lines
@@ -449,12 +508,16 @@ fn differences(name: &str, produced: &[(String, String)]) -> Vec<String> {
         match held.get(key) {
             Some(expected) if expected == value => {}
             Some(expected) => found.push(format!("{name} {key}: 0.4.0 {expected} now {value}")),
-            None => found.push(format!("{name} {key}: not in the 0.4.0 fixture, now {value}")),
+            None => found.push(format!(
+                "{name} {key}: not in the 0.4.0 fixture, now {value}"
+            )),
         }
     }
     for key in held.keys() {
         if !produced.iter().any(|(produced_key, _)| produced_key == key) {
-            found.push(format!("{name} {key}: in the 0.4.0 fixture, not produced now"));
+            found.push(format!(
+                "{name} {key}: in the 0.4.0 fixture, not produced now"
+            ));
         }
     }
     found
@@ -493,7 +556,10 @@ fn the_wire_is_the_0_4_0_wire() {
         .collect::<Vec<_>>();
     for (key, value) in &produced_contract {
         if held_contract.get(key) != Some(value) {
-            found.push(format!("contract.txt {key}: 0.4.0 {:?} now {value}", held_contract.get(key)));
+            found.push(format!(
+                "contract.txt {key}: 0.4.0 {:?} now {value}",
+                held_contract.get(key)
+            ));
         }
     }
     assert!(found.is_empty(), "the wire moved:\n{}", found.join("\n"));
